@@ -76,6 +76,16 @@ def main():
             % (expected_hash, actual_hash)
         )
 
+    # Cross-check against the shipped entry.txt: the program and the
+    # repository must agree on the entry text; fail loudly on drift.
+    here = os.path.dirname(os.path.abspath(__file__))
+    shipped = os.path.join(here, "entry.txt")
+    if os.path.exists(shipped):
+        with open(shipped, "rb") as handle:
+            shipped_data = handle.read()
+        if shipped_data != data:
+            return fail("shipped entry.txt differs from the embedded entry")
+
     print("Wrote %s (%d characters, %d bytes, sha256 %s)"
           % (path, char_count, len(data), actual_hash))
     return 0
