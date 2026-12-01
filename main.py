@@ -32,8 +32,10 @@ def main():
         data = text.encode("utf-8")
     except UnicodeEncodeError as exc:
         return fail("entry is not valid UTF-8: %s" % exc)
-    if data.decode("utf-8") != text:
-        return fail("entry failed UTF-8 round-trip check")
+    # Control characters have no place in a one-line entry: the UTF-8
+    # round-trip above always succeeds for a str, so check them directly.
+    if any(ord(ch) < 32 for ch in text):
+        return fail("entry contains control characters")
     char_count = len(text)
     if not MIN_CHARS <= char_count <= MAX_CHARS:
         return fail(
